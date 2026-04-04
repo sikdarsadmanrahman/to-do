@@ -11,6 +11,11 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
 
+  final _formGlobalKey = GlobalKey<FormState>();
+
+  Priority _selectedPriority = Priority.low;
+  String _title = '';
+  String _description = '';
 
   final List<Todo> todos = [
     const Todo(
@@ -45,7 +50,98 @@ class _HomeState extends State<Home> {
             Expanded(child: TodoList(todos: todos)),
         
             // form stuff below here
-            
+            Form(
+              key: _formGlobalKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // todo title
+                  TextFormField(
+                    maxLength: 20,
+                    decoration: const InputDecoration(
+                      label: Text('Todo title'),
+                    ),
+                    validator: (value) {
+                      if(value == null || value.isEmpty) {
+                        return 'You must enter a title for your todo';
+                      }
+                      return null;
+                    },
+                    onSaved: (value) {
+                      _title = value!;
+                    },
+                  ),
+
+                  // todo description
+                  TextFormField(
+                    maxLength: 40,
+                    decoration: const InputDecoration(
+                      label: Text('Todo description'),
+                    ),
+                    validator: (value) {
+                      if(value == null || value.isEmpty || value.length < 5) {
+                        return 'You must enter at least 5 character description for your todo';
+                      }
+                      return null;
+                    },
+                    onSaved: (value) {
+                      _description = value!;
+                    },
+                  ),
+
+
+                  // priority
+                  DropdownButtonFormField(
+                    initialValue: _selectedPriority,
+                    decoration: const InputDecoration(
+                      label: Text('Priority of todo')
+                    ),
+                    items: Priority.values.map((p) {
+                      return DropdownMenuItem(
+                        value: p,
+                        child: Text(p.title)
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedPriority = value!;
+                      });
+                    }
+                  ),
+
+                  // submit button
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: () {
+                      if(_formGlobalKey.currentState!.validate()){
+                        _formGlobalKey.currentState!.save();
+                        //add new todo
+                        setState(() {
+                          todos.add(Todo(
+                            title: _title, 
+                            description: _description, 
+                            priority: _selectedPriority
+                            )
+                          );
+                        });
+                        _formGlobalKey.currentState!.reset();
+                        _selectedPriority = Priority.low;
+
+                      }
+
+
+                    }, 
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.grey[800],
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadiusGeometry.circular(4),
+                      ),
+                    ),
+                    child: const Text('Add'),
+                  )
+                ],
+              )
+            )
           ],
         ),
       ),
